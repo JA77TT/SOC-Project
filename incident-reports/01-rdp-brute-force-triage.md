@@ -37,3 +37,21 @@ To verify whether the attacker successfully guessed the password on a subsequent
 
 ```text
 agent.name: "soclab-agent" AND data.win.system.eventID: "4624" AND data.win.eventdata.ipAddress: "192.168.56.30"
+```
+
+* **Result:** `0 hits` — Confirmed that no interactive or network logon succeeded from `192.168.56.30`.
+
+---
+
+## 🚨 Indicators of Compromise (IOCs)
+* **Source IP Address:** `192.168.56.30`
+* **Source Hostname (NTLM):** `kali`
+* **Targeted Local Account:** `win10`
+* **Targeted Service / Port:** `3389/tcp` (RDP / NLA)
+
+---
+
+## 🛠️ Remediation & Hardening Recommendations
+1. **Enforce Account Lockout Policy:** Configure Windows Local Security Policy to temporarily lock accounts after 5 failed logon attempts to throttle automated brute-force tools.
+2. **Restrict RDP Exposure:** Limit inbound port `3389` access via Windows Defender Firewall to authorized administrative IP addresses only.
+3. **Enable Wazuh Active Response:** Configure Wazuh Active Response to automatically block source IPs via Windows Firewall when rule `60204` (*Multiple Windows Logon Failures*) triggers.
