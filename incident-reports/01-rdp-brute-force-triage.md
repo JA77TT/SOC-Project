@@ -1,73 +1,118 @@
-# Incident Report 01: RDP Brute-Force Attack Detection & Alert Triage
+# 🚨 Incident Report 01: RDP Brute-Force Detection & Alert Triage
 
-## 📋 Executive Summary
-* **Incident Title:** Unsuccessful RDP Brute-Force Attack via NTLM/NLA
-* **Classification:** True Positive (Blocked / Unsuccessful Credential Attack)
-* **MITRE ATT&CK Mapping:** `T1110` — Brute Force
-* **Target Host:** Windows 10 Endpoint (`192.168.56.20` | Agent: `soclab-agent`)
-* **Attacker Source:** Kali Linux (`192.168.56.30` | Leaked Workstation Name: `kali`)
-* **Status:** Closed — No Compromise Confirmed
+| Field | Detail |
+| :--- | :--- |
+| **Incident Type** | Credential Attack (Brute-Force) |
+| **Severity** | 🟠 Medium |
+| **Verdict** | True Positive — Attempted Attack, No Compromise |
+| **Date** | 11/12/2026 |
+| **Analyst** | Muhammad Izzat Emir (Tier 1 SOC) |
+| **Affected Host** | `soclab-agent` (Windows 10, `192.168.56.20`) |
+| **Attacker Source** | `192.168.56.30` |
+| **Related Report** | [02 - RDP Password Guessing Leading to Successful Logon](02-rdp-password-guessing-successful-logon.md) |
 
 ---
 
-# Scenario 1: RDP Brute-Force Attack
+## 📌 Executive Summary
+Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, followed by a brute-force correlation alert. Investigation confirmed a high volume of failed RDP authentication attempts from a single internal source IP against one account. No successful logon from the source was found during the incident window, so the attack was classified as an **attempted brute-force with no compromise**.
 
-| Field | Detail |
-|-------|--------|
-| Attacker | Kali Linux (192.168.56.30) |
-| Target | Windows 10, soclab-agent (192.168.56.20) |
-| Tool | Nmap, Hydra |
-| MITRE ATT&CK | T1110.001 Brute Force: Password Guessing |
-| Detection | Event ID 4625, Wazuh rule 60122 and 60204 |
+---
 
-## Objective
-Simulate repeated password guessing over RDP and verify the pipeline (Windows logging → Wazuh agent → Wazuh manager) detects it.
+## ⏱️ Attack Timeline
 
-## 1. Reconnaissance
-```bash
-nmap -p 3389 192.168.56.20
+| Time | Event | Log Source |
+| :--- | :--- | :--- |
+| TODO | First failed logon from `192.168.56.30` (Event ID `4625`) | Windows Security |
+| TODO | Individual logon failure alerts triggered (Rule `60122`) | Wazuh |
+| TODO | Brute-force correlation alert triggered (Rule `60204`) | Wazuh |
+| TODO | Last failed logon recorded (Event ID `4625`) | Windows Security |
+
+---
+
+## 🔍 Detection & Log Analysis
+
+### Alerts Triggered
+
+| Rule ID | Description | Meaning |
+| :--- | :--- | :--- |
+| `60122` | Logon failure | Fires on each individual failed logon |
+| `60204` | Multiple Windows logon failures | Correlation rule: many failures in a short time = brute-force |
+
+![Wazuh brute-force alerts](../assets/01-wazuh-alerts.png)
+
+### Key Fields from Event ID 4625
+
+| Field | Value | Analysis |
+| :--- | :--- | :--- |
+| `data.win.eventdata.ipAddress` | `192.168.56.30` | Single source IP for all failures |
+| `data.win.eventdata.workstationName` | `kali` | Attacker hostname, not a known asset |
+| `data.win.eventdata.targetUserName` | TODO | Account being targeted |
+| `data.win.eventdata.logonType` | `3` | Network logon, caused by RDP with NLA |
+| `data.win.eventdata.subStatus` | `0xc000006a` | Valid username, wrong password |
+| Total failed attempts | TODO | High volume within a short window |
+
+![Event 4625 details](../assets/01-event-4625-details.png)
+
+### DQL Queries Used
+
+All failed logons from the suspicious source:
 ```
-![Nmap result](images/01-nmap.png)
-
-## 2. Attack
-```bash
-hydra -l <username> -P <wordlist> rdp://192.168.56.20
+data.win.system.eventID:4625 and data.win.eventdata.ipAddress:192.168.56.30
 ```
-<!-- TODO: exact command from attack notes (no real passwords) -->
 
-![Hydra running](images/02-hydra.png)
+Compromise check, any successful logon from the same source:
+```
+data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
+```
 
-## 3. Detection
-Each failed attempt generated **Event ID 4625 (An account failed to log on)**.
+---
 
-| Rule | Description | Meaning |
-|------|-------------|---------|
-| 60122 | Logon failure | Fires on each failed logon |
-| 60204 | Multiple Windows logon failures | Correlation: many failures in a short time = brute force |
+## 🧠 Triage Findings
 
-![Wazuh alerts](images/03-wazuh-alerts.png)
+1. **Volume and timing:** many `4625` events within seconds from one IP is not normal user behavior.
+2. **Account enumeration:** Sub Status `0xc000006a` shows the username **exists** and only the password was wrong, so the attacker has a valid target account.
+3. **Source:** `192.168.56.30` with workstation name `kali` is not an authorized host.
+4. **Compromise check:** no Event ID `4624` from `192.168.56.30` during the incident window.
+5. **Verdict:** **True Positive.** Brute-force attack confirmed, no successful compromise at this stage.
 
-## 4. Investigation
+---
 
-| Field | Value | Why it matters |
-|-------|-------|----------------|
-| `data.win.eventdata.ipAddress` | 192.168.56.30 | Single source IP for all failures |
-| `data.win.eventdata.targetUserName` | TODO | Targeted account |
-| `data.win.eventdata.logonType` | TODO | 10 = RDP, 3 = Network (common with NLA) |
-| `data.win.eventdata.subStatus` | TODO | e.g. `0xC000006A` = wrong password |
-| Event count | TODO | High volume in a short window |
+## 🎯 MITRE ATT&CK Mapping
 
-![Alert details](images/04-alert-details.png)
+| Tactic | Technique | Evidence |
+| :--- | :--- | :--- |
+| Credential Access | T1110.001 — Password Guessing | Repeated Event ID `4625`, Rule `60204` |
 
-**Verdict:** Many failed logons from one IP against one account within seconds, plus rule 60204 firing = **true positive** brute-force activity.
+---
 
-## 5. Response & Recommendations
-- Block/isolate source IP 192.168.56.30
-- Check for **Event ID 4624** from the same IP after the failures (possible compromise, see Scenario 2)
-- Verify with the account owner; reset password if needed
+## 🚩 Indicators of Compromise (IOCs)
 
-**Prevention:** account lockout policy, NLA, strong passwords/MFA, don't expose RDP directly (use VPN/gateway).
+| Type | Value |
+| :--- | :--- |
+| Source IP | `192.168.56.30` |
+| Workstation Name | `kali` |
+| Targeted Account | TODO |
+| Target Service | RDP (TCP 3389) |
 
-## 6. Lessons Learned
-- Audit Policy must log failed logons, otherwise no 4625 events appear
-- Single failures (60122) are noisy; the correlation rule (60204) makes the alert actionable
+---
+
+## 🛡️ Response & Recommendations
+
+**Containment:**
+- Block `192.168.56.30` at the firewall
+- Notify the account owner; reset the password as a precaution since the username is confirmed valid
+
+**Monitoring:**
+- Keep watching for Event ID `4624` from the same source. A later success means compromise (see Report 02)
+
+**Prevention:**
+- Enforce an account lockout policy
+- Enforce strong passwords and MFA for remote access
+- Restrict RDP exposure (VPN / RD Gateway / allowlisted IPs only)
+
+---
+
+## 📝 Lessons Learned
+- Single failures (Rule `60122`) are noisy; the correlation rule (`60204`) is what makes the alert actionable.
+- Sub Status codes tell you more than the event ID alone: `0xc000006a` (wrong password) means the account exists, while `0xc0000064` would mean the username does not exist.
+- A brute-force alert is not closed until you verify there is no follow-up `4624` from the same source.
