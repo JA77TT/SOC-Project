@@ -19,10 +19,10 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 
 | Time | Event | Log Source |
 | :--- | :--- | :--- |
-| TODO | First failed logon from `192.168.56.30` (Event ID `4625`) | Windows Security |
-| TODO | Individual logon failure alerts triggered (Rule `60122`) | Wazuh |
-| TODO | Brute-force correlation alert triggered (Rule `60204`) | Wazuh |
-| TODO | Last failed logon recorded (Event ID `4625`) | Windows Security |
+| 2026-12-11 03:54:25.017 | First failed logon from `192.168.56.30` (Event ID `4625`) | Windows Security |
+| 2026-12-11 03:54:25.017 | Individual logon failure alerts triggered (Rule `60122`) | Wazuh |
+| 2026-12-11 03:54:26.293 | Brute-force correlation alert triggered (Rule `60204`) | Wazuh |
+| 2026-12-11 03:54:26.293 | Last failed logon recorded (Event ID `4625`) | Windows Security |
 
 ---
 
