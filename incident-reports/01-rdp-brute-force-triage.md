@@ -33,7 +33,6 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 | Rule ID | Description | Meaning |
 | :--- | :--- | :--- |
 | `60122` | Logon failure | Fires on each individual failed logon |
-| `60204` | Multiple Windows logon failures | Correlation rule: many failures in a short time = brute-force |
 
 ![Wazuh brute-force alerts](../assets/01-wazuh-alerts.png)
 
