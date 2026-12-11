@@ -43,10 +43,10 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 | :--- | :--- | :--- |
 | `data.win.eventdata.ipAddress` | `192.168.56.30` | Single source IP for all failures |
 | `data.win.eventdata.workstationName` | `kali` | Attacker hostname, not a known asset |
-| `data.win.eventdata.targetUserName` | TODO | Account being targeted |
+| `data.win.eventdata.targetUserName` | `Win10` | Account being targeted |
 | `data.win.eventdata.logonType` | `3` | Network logon, caused by RDP with NLA |
 | `data.win.eventdata.subStatus` | `0xc000006a` | Valid username, wrong password |
-| Total failed attempts | TODO | High volume within a short window |
+| Total failed attempts | 7 | High volume within a short window |
 
 ![Event 4625 details](../assets/01-event-4625-details.png)
 
@@ -88,7 +88,7 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 | :--- | :--- |
 | Source IP | `192.168.56.30` |
 | Workstation Name | `kali` |
-| Targeted Account | Win10 |
+| Targeted Account | `Win10` |
 | Target Service | RDP (TCP 3389) |
 
 ---
