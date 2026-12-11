@@ -10,48 +10,74 @@
 
 ---
 
-## ⏱️ Attack & Detection Timeline
-1. **Credential Attack (`14:45:07`):** Attacker (`192.168.56.30`) launched an automated Hydra password-guessing attack targeting local Windows account `win10` over RDP (port `3389`).
-2. **SIEM Detection (`14:45:08`):** Wazuh SIEM (`192.168.56.10`) ingested Windows Security **Event ID `4625`** (*An account failed to log on*) from `soclab-agent` and triggered alert rules `60122` (single logon failure) and `60204` (multiple logon failures).
+Field	Detail
+Attacker	Kali Linux (192.168.56.30)
+Target	Windows 10, soclab-agent (192.168.56.20)
+Tool	Hydra
+MITRE ATT&CK	T1110.001 Brute Force: Password Guessing
+Detection	Windows Security Event ID 4625, Wazuh rule 60122 and 60204
+Objective
 
----
+Simulate an attacker trying to gain access to a Windows host by repeatedly guessing passwords over RDP, and verify that the SOC pipeline (Windows logging → Wazuh agent → Wazuh manager) detects and alerts on it.
 
-## 🔍 Log Analysis & Forensic Breakdown (Event ID 4625)
+1. Reconnaissance
 
-Inspection of the raw JSON alert and `data.win.system.message` payload in Wazuh Threat Hunting revealed the following forensic artifacts:
+The attacker first confirmed RDP was open on the target:
 
-| Wazuh Log Field | Extracted Value | Analyst Interpretation |
-| :--- | :--- | :--- |
-| `agent.name` / `agent.ip` | `soclab-agent` (`192.168.56.20`) | Targeted endpoint receiving authentication requests. |
-| `data.win.system.eventID` | `4625` | Windows Security Audit code for failed logon attempts. |
-| `data.win.eventdata.ipAddress` | `192.168.56.30` | Source IP address initiating the brute-force traffic. |
-| `data.win.eventdata.workstationName` | `kali` | Source hostname leaked during NTLM negotiation, confirming Kali Linux origin. |
-| `data.win.eventdata.targetUserName` | `win10` | Local Windows account targeted by the attacker. |
-| `data.win.eventdata.logonType` | `3` (Network) | Indicates Network Level Authentication (NLA) over NTLM prior to interactive RDP session establishment. |
-| `data.win.eventdata.status` / `subStatus` | `0xc000006d` / `0xc000006a` | Confirms **valid username enumeration**: account `win10` exists on the host, but the supplied password was incorrect. |
+bash
+nmap -p 3389 192.168.56.20
 
----
+Nmap result
 
-## 🛡️ Compromise Verification & Threat Hunting
-To verify whether the attacker successfully guessed the password on a subsequent attempt, a follow-up Wazuh DQL query was executed for **Event ID `4624`** (*Successful Logon*):
+2. Attack
 
-```text
-agent.name: "soclab-agent" AND data.win.system.eventID: "4624" AND data.win.eventdata.ipAddress: "192.168.56.30"
-```
+Hydra was used to attempt many passwords against an RDP account:
 
-* **Result:** `0 hits` — Confirmed that no interactive or network logon succeeded from `192.168.56.30`.
+bash
+hydra -l <username> -P <wordlist> rdp://192.168.56.20
+<!-- TODO: replace with the exact command from the Merah chat (no real passwords) -->
 
----
+Hydra running
 
-## 🚨 Indicators of Compromise (IOCs)
-* **Source IP Address:** `192.168.56.30`
-* **Source Hostname (NTLM):** `kali`
-* **Targeted Local Account:** `win10`
-* **Targeted Service / Port:** `3389/tcp` (RDP / NLA)
+3. Detection
 
----
+Each failed attempt generated a Windows Security Event ID 4625 (An account failed to log on), forwarded to Wazuh by the agent.
 
-## 🛠️ Remediation & Hardening Recommendations
-1. **Enforce Account Lockout Policy:** Configure Windows Local Security Policy to temporarily lock accounts after 5 failed logon attempts to throttle automated brute-force tools.
-2. **Restrict RDP Exposure:** Limit inbound port `3389` access via Windows Defender Firewall to authorized administrative IP addresses only.
-3. **Enable Wazuh Active Response:** Configure Wazuh Active Response to automatically block source IPs via Windows Firewall when rule `60204` (*Multiple Windows Logon Failures*) triggers.
+Wazuh Rule	Description	Meaning
+60122	Logon failure	Fires on each individual failed logon
+60204	Multiple Windows logon failures	Correlation rule: fires when many failures occur in a short time, indicating brute force
+
+Wazuh alerts
+
+4. Investigation
+
+Key fields reviewed in the alert details:
+
+Field	Value	Why it matters
+data.win.eventdata.ipAddress	192.168.56.30	Single source IP for all failures
+data.win.eventdata.targetUserName	TODO	Account being targeted
+data.win.eventdata.logonType	10 or 3	10 = RemoteInteractive (RDP); 3 = Network (seen with NLA)
+data.win.eventdata.status / subStatus	TODO	Reason for failure, e.g. 0xC000006A = wrong password
+Number of events	TODO	High volume in a short window
+
+Alert details
+
+Analysis: A large number of failed logons from one internal IP against the same account within seconds is not normal user behavior. Combined with rule 60204 firing, this is a true positive for brute-force activity.
+
+<!-- TODO: add your own analysis notes from the Biru chat -->
+5. Response & Recommendations
+
+In a real environment, an analyst would:
+
+Block or isolate the source IP (192.168.56.30)
+Check for any Event ID 4624 (successful logon) from the same IP after the failures, which would indicate a compromise (see Scenario 2)
+Confirm with the account owner and reset the password if needed
+
+Preventive controls:
+
+Enforce an account lockout policy
+Require Network Level Authentication (NLA) and strong passwords / MFA
+Do not expose RDP directly; place it behind a VPN or gateway
+6. Lessons Learned
+Windows Audit Policy must log failed logons, otherwise no 4625 events are generated.
+Individual failures (60122) are noisy; the correlation rule (60204) is what turns them into an actionable brute-force alert.
