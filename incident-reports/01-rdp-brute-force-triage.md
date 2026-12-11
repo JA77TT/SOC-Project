@@ -88,7 +88,7 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 | :--- | :--- |
 | Source IP | `192.168.56.30` |
 | Workstation Name | `kali` |
-| Targeted Account | TODO |
+| Targeted Account | Win10 |
 | Target Service | RDP (TCP 3389) |
 
 ---
