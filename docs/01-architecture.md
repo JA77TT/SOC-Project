@@ -1,7 +1,5 @@
 # 🏗️ Lab Architecture
 
-![Network Topology](../assets/network-topology.png)
-
 ## Host Machine
 
 | Component | Specification |
