@@ -46,8 +46,6 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 | `data.win.eventdata.subStatus` | `0xc000006a` | Valid username, wrong password |
 | Total failed attempts | `7` | High volume within a short window |
 
-![Event 4625 details](../assets/01-event-4625-details.png)
-
 ### DQL Queries Used
 
 All failed logons from the suspicious source:
