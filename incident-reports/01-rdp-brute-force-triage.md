@@ -46,7 +46,7 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 | `data.win.eventdata.targetUserName` | `Win10` | Account being targeted |
 | `data.win.eventdata.logonType` | `3` | Network logon, caused by RDP with NLA |
 | `data.win.eventdata.subStatus` | `0xc000006a` | Valid username, wrong password |
-| Total failed attempts | 7 | High volume within a short window |
+| Total failed attempts | `7` | High volume within a short window |
 
 ![Event 4625 details](../assets/01-event-4625-details.png)
 
