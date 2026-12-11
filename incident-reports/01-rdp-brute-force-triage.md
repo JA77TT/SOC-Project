@@ -5,11 +5,8 @@
 | **Incident Type** | Credential Attack (Brute-Force) |
 | **Severity** | 🟠 Medium |
 | **Verdict** | True Positive — Attempted Attack, No Compromise |
-| **Date** | 11/12/2026 |
-| **Analyst** | Muhammad Izzat Emir (Tier 1 SOC) |
 | **Affected Host** | `soclab-agent` (Windows 10, `192.168.56.20`) |
 | **Attacker Source** | `192.168.56.30` |
-| **Related Report** | [02 - RDP Password Guessing Leading to Successful Logon](02-rdp-password-guessing-successful-logon.md) |
 
 ---
 
