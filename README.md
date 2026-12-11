@@ -26,6 +26,12 @@ All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-ar
 | 01 | RDP Brute-Force | T1110.001 | Event ID 4625, Wazuh Rule 60122 / 60204 | [View](incident-reports/01-rdp-brute-force-triage.md) |
 | 02 | RDP Password Guessing (Successful Logon) | T1110 → T1078 | Event ID 4625 → 4624 (Logon Type 10) | [View](incident-reports/02-rdp-password-guessing-successful-logon.md) |
 
+## 📂 Repository Structure
+
+- **`assets/`** — Wazuh Dashboard alert screenshots.
+- **`docs/`** — Lab architecture, network design and log flow.
+- **`incident-reports/`** — Structured SOC investigation write-ups documenting attack timeline, log analysis, IOCs, and triage findings.
+
 ## 🛠️ Skills Demonstrated
 
 - Deploying and configuring a SIEM and endpoint agents
