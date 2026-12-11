@@ -40,8 +40,3 @@ All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-ar
 - Alert triage, log investigation and MITRE ATT&CK mapping
 - Writing incident-style reports with response recommendations
 
-## Documentation
-
-- [Lab architecture](docs/01-architecture.md)
-- [Setup guide](docs/02-setup.md)
-
