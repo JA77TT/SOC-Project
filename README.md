@@ -25,7 +25,7 @@ All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-ar
 
 | # | Scenario | MITRE ATT&CK | Key Detection | Writeup |
 |---|----------|--------------|---------------|---------|
-| 1 | RDP brute-force | T1110.001 | Event ID 4625, rule 60122 / 60204 | [Read](scenarios/01-rdp-bruteforce/README.md) |
+| 1 | RDP brute-force | T1110.001 | Event ID 4625, rule 60122 / 60204 | [Read](incident-reports/01-rdp-bruteforce-triage.md) |
 | 2 | RDP password guessing (successful login) | T1110 → T1078 | Event ID 4624 | 
 | 3 | RDP session disconnect | — | Event ID 4634, rule 60137 | Coming soon |
 | 4 | Reverse shell execution | T1204 / T1059 | Sysmon Event ID 1 | Coming soon |
