@@ -1,8 +1,8 @@
-# SOC Home Lab: Attack Simulation & Detection with Wazuh
+# 🛡️ SOC-Project: Wazuh SIEM & Threat Detection
 
 A home SOC lab where I simulate attacks against a Windows endpoint from Kali Linux, then detect, investigate and document them using **Wazuh SIEM** and **Sysmon**, the way an L1 SOC analyst would.
 
-## Lab Architecture
+## 🏗️ Lab Architecture 
 
 ![Lab architecture](images/architecture.png)
 
@@ -14,24 +14,21 @@ A home SOC lab where I simulate attacks against a Windows endpoint from Kali Lin
 
 All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-architecture.md](docs/01-architecture.md)
 
-## Tools Used
+## 🔍 Telemetry & Detection Stack
 
 - **SIEM:** Wazuh
 - **Endpoint telemetry:** Sysmon, Windows Audit Policy, PowerShell logging
 - **Attack tools:** Kali Linux, Nmap, Hydra
 - **Virtualization:** VirtualBox
 
-## Attack Scenarios
+## 🎯 Attack Scenarios
 
-| # | Scenario | MITRE ATT&CK | Key Detection | Writeup |
-|---|----------|--------------|---------------|---------|
-| 1 | RDP brute-force | T1110.001 | Event ID 4625, rule 60122 / 60204 | [Read](incident-reports/01-rdp-brute-force-triage.md) |
-| 2 | RDP password guessing (successful login) | T1110 → T1078 | Event ID 4624 | 
-| 3 | RDP session disconnect | — | Event ID 4634, rule 60137 | Coming soon |
-| 4 | Reverse shell execution | T1204 / T1059 | Sysmon Event ID 1 | Coming soon |
-| 5 | Outbound C2 via netcat | T1095 | Sysmon Event ID 3 | Coming soon |
+| # | Scenario | MITRE ATT&CK | Detection | Report |
+| :--- | :--- | :--- | :--- | :--- |
+| 01 | RDP Brute-Force | T1110.001 | Event ID 4625, Wazuh Rule 60122 / 60204 | [View](incident-reports/01-rdp-brute-force-triage.md) |
+| 02 | RDP Password Guessing (Successful Logon) | T1110 → T1078 | Event ID 4625 → 4624 (Logon Type 10) | [View](incident-reports/02-rdp-password-guessing-successful-logon.md) |
 
-## Skills Demonstrated
+## 🛠️ Skills Demonstrated
 
 - Deploying and configuring a SIEM and endpoint agents
 - Windows logging: Sysmon, Audit Policy, PowerShell logging
