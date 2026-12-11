@@ -4,8 +4,6 @@ A home SOC lab where I simulate attacks against a Windows endpoint from Kali Lin
 
 ## 🏗️ Lab Architecture 
 
-![Lab architecture](images/architecture.png)
-
 | Role | OS | IP | Purpose |
 |------|----|----|---------|
 | SIEM | Ubuntu Server 24.04 LTS | 192.168.56.10 | Wazuh manager, indexer, dashboard |
