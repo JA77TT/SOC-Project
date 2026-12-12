@@ -19,9 +19,9 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 
 | Time | Event | Log Source |
 | :--- | :--- | :--- |
-| 2026-12-11 03:54:25.017 | First failed logon attempt — triggers Rule 60122 (Event ID 4625) | Windows Security |
+| 2026-12-11 11:55:11.107| First failed logon attempt — triggers Rule 60122 (Event ID 4625) | Windows Security |
 | 2026-12-11 11:55:11.107 – 11:55:13.187 | 7 total failed logon attempts, Rule 60122 fired repeatedly (firedtimes 9→15) | Wazuh |
-| 2026-12-11 03:54:26.293 | Last failed logon recorded (Event ID 4625) | Windows Security |
+| 2026-12-11 11:55:13.187 | Last failed logon recorded (Event ID 4625) | Windows Security |
 
 ---
 
