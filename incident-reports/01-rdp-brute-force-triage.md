@@ -74,7 +74,7 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 
 | Tactic | Technique | Evidence |
 | :--- | :--- | :--- |
-| Credential Access | T1110.001 — Password Guessing | Repeated Event ID `4625`, Rule `60204` |
+| Credential Access | T1110.001 — Password Guessing | Repeated Event ID `4625` |
 
 ---
 
