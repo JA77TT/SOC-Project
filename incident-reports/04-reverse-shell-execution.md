@@ -5,8 +5,6 @@
 | **Incident Type** | Malicious File Execution → Command and Control |
 | **Severity** | 🔴 High |
 | **Verdict** | True Positive — File Drop Confirmed; C2 Connection Unconfirmed in Logs |
-| **Date** | 13/12/2026 |
-| **Analyst** | Muhammad Izzat Emir (Tier 1 SOC) |
 | **Affected Host** | `soclab-agent` (Windows 10, `192.168.56.20`) |
 | **Attacker Source** | `192.168.56.30` (Kali Linux) |
 
