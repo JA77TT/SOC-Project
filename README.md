@@ -10,7 +10,7 @@ A home SOC lab where I simulate attacks against a Windows endpoint from Kali Lin
 | Victim | Windows 10 | 192.168.56.20 | Wazuh agent + Sysmon, audit logging |
 | Attacker | Kali Linux | 192.168.56.30 | Attack simulation (Nmap, Hydra) |
 
-All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-architecture.md](docs/01-architecture.md)
+All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-architecture.md](docs/00-architecture.md)
 
 ## 🔍 Telemetry & Detection Stack
 
