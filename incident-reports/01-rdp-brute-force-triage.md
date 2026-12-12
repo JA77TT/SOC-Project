@@ -96,7 +96,7 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 - Notify the account owner; reset the password as a precaution since the username is confirmed valid
 
 **Monitoring:**
-- Keep watching for Event ID `4624` from the same source. A later success means compromise (see Report 02)
+- Keep watching for Event ID `4624` from the same source. A later success means compromise
 
 **Prevention:**
 - Enforce an account lockout policy
