@@ -34,7 +34,7 @@ Session duration: **~2.46 seconds** — consistent with an automated tool authen
 ## 🔍 Detection & Log Analysis (Blue Team)
 
 ### Phase 1: Failed Logons
-Repeated Event ID `4625` alerts triggered Wazuh Rule `60122` (logon failure) against the "Administrator" account, identical in pattern to Report 01 but targeting a different account. No correlation alert was confirmed for this window — only the individual rule `60122` was observed firing.
+Repeated Event ID `4625` alerts triggered Wazuh Rule `60122` (logon failure) against the "Administrator" account, identical in pattern to Report 01 but targeting a different account. No correlation alert was confirmed for this window only the individual rule `60122` was observed firing.
 
 ### Phase 2: Successful Logon
 Immediately after the failures, Event ID `4624` (An account was successfully logged on) appeared from the **same source IP**, triggering Wazuh Rule `92657`.
