@@ -34,7 +34,7 @@ A PowerShell `Invoke-WebRequest` on `soclab-agent` downloaded an executable (`me
 | :--- | :--- | :--- | :--- |
 | **92207** | Executable file dropped in Users\Public folder | 12 | Ingress Tool Transfer, Command and Control |
 
-![Executable dropped alert](../docs/04-wazuh-92207-alert.png)
+![Executable dropped alert](../docs/03-wazuh-92207-alert.png)
 
 This is the headline detection: an unsigned executable appearing in a non-standard, world-writable location (`C:\Users\Public`) immediately after an HTTP download, correctly flagged at high severity.
 
@@ -54,11 +54,10 @@ During triage, several other alerts appeared in the same time window. These were
 | :--- | :--- | :--- |
 | 92217 | Executable dropped in Windows root folder (01:30:10.615) | Relation to this incident not confirmed — TODO: check if this corresponds to a Meterpreter action (e.g. file write during `sysinfo`/`uid`) or is unrelated |
 
-**Detection gap identified:** no Wazuh/Sysmon alert was found confirming the outbound reverse-shell connection itself (expected as Sysmon Event ID `3`, destination port `4444`). The file drop was detected; the live C2 channel was not. Query used to check:
+**Possible detection gap:** no Wazuh/Sysmon alert was found confirming the outbound reverse-shell connection itself (expected as Sysmon Event ID `3`, destination port `4444`). The file drop was detected; the live C2 channel may not have been. Query used to check:
 ```
 data.win.system.eventID:3 and data.win.eventdata.destinationPort:4444
 ```
-<!-- TODO: confirm whether this query returns any results before finalizing the "gap" wording -->
 
 ---
 
