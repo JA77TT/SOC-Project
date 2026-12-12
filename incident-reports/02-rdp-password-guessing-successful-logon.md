@@ -39,7 +39,7 @@ Repeated Event ID `4625` alerts triggered Wazuh Rule `60122` (logon failure) aga
 ### Phase 2: Successful Logon
 Immediately after the failures, Event ID `4624` (An account was successfully logged on) appeared from the **same source IP**, triggering Wazuh Rule `92657`.
 
-![Wazuh 4624 alert](../docs/02-RDP-4624.png)
+![Wazuh 4624 alert](../docs/02-Wazuh-alert.png)
 
 **Key fields from the 4624 event:**
 
