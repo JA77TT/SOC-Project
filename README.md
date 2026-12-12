@@ -21,10 +21,11 @@ All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-ar
 
 ## 🎯 Attack Scenarios
 
-| # | Scenario | MITRE ATT&CK | Detection | Report |
-| :--- | :--- | :--- | :--- | :--- |
-| 01 | RDP Brute-Force | T1110.001 | Event ID 4625, Wazuh Rule 60122 / 60204 | [View](incident-reports/01-rdp-brute-force-triage.md) |
-| 02 | RDP Password Guessing (Successful Logon) | T1110 → T1078 | Event ID 4625 → 4624 (Logon Type 10) | [View](incident-reports/02-rdp-password-guessing-successful-logon.md) |
+| # | Scenario | MITRE ATT&CK | Detection | Attack Sim | Incident Report |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 01 | RDP Brute-Force | T1110.001 | Rule 60122 | [View](attack-simulations/01-rdp-brute-force.md) | [View](incident-reports/01-rdp-brute-force-triage.md) |
+| 02 | RDP Password Guessing (Successful Logon) | T1110.001 → T1078 | Rule 92657 / 92653 | [View](attack-simulations/02-rdp-password-guessing.md) | [View](incident-reports/02-rdp-password-guessing-successful-logon.md) |
+| 03 | Reverse Shell Execution (Metasploit/Meterpreter) | T1105 / T1059 / T1071 | Rule 92207 | [View](attack-simulations/03-reverse-shell-execution.md) | [View](incident-reports/03-reverse-shell-execution.md) |
 
 ## 📂 Repository Structure
 
