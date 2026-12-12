@@ -7,14 +7,14 @@
 | **Verdict** | True Positive — Confirmed Compromise |
 | **Affected Host** | `soclab-agent` (Windows 10, `192.168.56.20`) |
 | **Attacker Source** | `192.168.56.30` (Kali Linux) |
-| **Related Report** | [01 - RDP Brute-Force Detection & Alert Triage](01-rdp-brute-force-triage.md) |
+| **Related Report** | [01 - RDP Brute-Force Detection & Alert Triage](incident-reports/01-rdp-brute-force-triage.md) |
 
 ---
 
 ## 📌 Executive Summary
 Following repeated failed RDP logon attempts against the "Administrator" account from `192.168.56.30`, Wazuh detected a successful network authentication (Event ID `4624`) from the same source. The account that succeeded holds full local administrator privileges, and an elevated token was issued immediately after logon — confirming the attacker gained administrative access to the host.
 
-This incident is linked to [Report 01](01-rdp-brute-force-triage.md) by source IP only (`192.168.56.30`, workstation `kali`). The attacker targeted a different account ("Administrator" instead of "Win10") roughly 3.5 hours after the attempts documented in Report 01 — this is a separate authentication attempt by the same actor, not a continuation of the earlier session.
+This incident is linked to [Report 01](incident-reports/01-rdp-brute-force-triage.md) by source IP only (`192.168.56.30`, workstation `kali`). The attacker targeted a different account ("Administrator" instead of "Win10") roughly 3.5 hours after the attempts documented in Report 01 — a separate authentication attempt by the same actor, not a continuation of the earlier session.
 
 ---
 
@@ -24,22 +24,25 @@ This incident is linked to [Report 01](01-rdp-brute-force-triage.md) by source I
 | :--- | :--- | :--- |
 | 15:30:32.889 – 15:30:44.972 | 5 failed logon attempts against "Administrator" (Rule `60122`, Event ID `4625`) | Windows Security |
 | **15:30:44.979** | **Successful network authentication** — Rule `92657` (Event ID `4624`, Logon Type 3) | Wazuh |
-| 15:30:44.975 | Elevated privileges assigned to new logon — `SeDebugPrivilege`, `SeBackupPrivilege`, `SeImpersonatePrivilege`, and more (Event ID `4672`) | Windows Security |
+| 15:30:44.975 | Elevated privileges assigned to new logon (Event ID `4672`) | Windows Security |
 | 15:30:48.169 | Session logged off (Event ID `4634`, Rule `60137`) | Windows Security |
 
 Session duration: **~2.46 seconds** — consistent with an automated tool authenticating and disconnecting rather than a manual interactive session.
+
+![Event 4634 user logoff](../docs/02-RDP-user-logoff.png)
 
 ---
 
 ## 🔍 Detection & Log Analysis (Blue Team)
 
 ### Phase 1: Failed Logons
-Repeated Event ID `4625` alerts triggered Wazuh Rule `60122` (logon failure) against the "Administrator" account, identical in pattern to Report 01 but targeting a different account. No correlation alert was confirmed for this window only the individual rule `60122` was observed firing.
+Repeated Event ID `4625` alerts triggered Wazuh Rule `60122` (logon failure) against the "Administrator" account, identical in pattern to Report 01 but targeting a different account. No correlation alert was confirmed for this window — only the individual rule `60122` was observed firing.
 
 ### Phase 2: Successful Logon
 Immediately after the failures, Event ID `4624` (An account was successfully logged on) appeared from the **same source IP**, triggering Wazuh Rule `92657`.
 
 ![Wazuh 4624 alert](../docs/02-Wazuh-alert.png)
+![Event 4624 full log](../docs/02-RDP-fullLog-4624.png)
 
 **Key fields from the 4624 event:**
 
@@ -56,6 +59,8 @@ Immediately after the failures, Event ID `4624` (An account was successfully log
 **Supporting Event — 4672 (Special Privileges Assigned)**
 
 Privileges granted include `SeDebugPrivilege`, `SeBackupPrivilege`, `SeRestorePrivilege`, `SeTakeOwnershipPrivilege`, `SeImpersonatePrivilege` — a full administrative privilege set. This confirms the attacker received complete control of the host, not just a valid credential.
+
+![Event 4672 special privileges](../docs/02-RDP-special-previllage.png)
 
 ### DQL Queries Used
 
@@ -134,6 +139,6 @@ data.win.system.eventID:4672 and data.win.eventdata.subjectUserName:Administrato
 
 ## 📝 Lessons Learned
 - A `4625` alert alone means an **attempt**. A `4625` → `4624` sequence from the same source means a **compromise**. Always check for a follow-up success after brute-force alerts.
-- Logon Type matters, but don't over-interpret it: Type 3 confirms network authentication succeeded — it does not by itself confirm an interactive desktop session was established. Verify this distinction before describing the access level gained.
+- Logon Type matters, but don't over-interpret it: Type 3 confirms network authentication succeeded — it does not by itself confirm an interactive desktop session was established.
 - Event ID `4672` (special privileges) is a critical corroborating signal — it confirms what level of access was granted, not just that a logon succeeded.
 - The same attacker IP can target multiple accounts on a host over time, not necessarily in one continuous session — correlate by source IP across incidents even when the target account changes.
