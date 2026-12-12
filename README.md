@@ -29,9 +29,9 @@ All VMs run on VirtualBox in an isolated host-only network. Details: [docs/01-ar
 
 ## 📂 Repository Structure
 
-- **`assets/`** — Wazuh Dashboard alert screenshots.
-- **`docs/`** — Lab architecture, network design and log flow.
-- **`incident-reports/`** — Structured SOC investigation write-ups documenting attack timeline, log analysis, IOCs, and triage findings.
+- **`docs/`** — Lab architecture, network design, log flow and Wazuh Dashboard alert screenshots.
+- **`attack-simulations/`** — Red Team write-ups: attacker commands and raw output for each scenario.
+- **`incident-reports/`** — Blue Team write-ups: detection, triage, IOCs and response for each scenario.
 
 ## 🛠️ Skills Demonstrated
 
