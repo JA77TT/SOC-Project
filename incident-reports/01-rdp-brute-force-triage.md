@@ -11,17 +11,17 @@
 ---
 
 ## 📌 Executive Summary
-Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, followed by a brute-force correlation alert. Investigation confirmed a high volume of failed RDP authentication attempts from a single internal source IP against one account. No successful logon from the source was found during the incident window, so the attack was classified as an **attempted brute-force with no compromise**.
+Wazuh SIEM raised repeated Windows logon failure alerts (Rule `60122`) against `soclab-agent`. Investigation confirmed 7 failed RDP authentication attempts within about 2 seconds from a single internal source IP against one account. No successful logon from the source was found during the incident window, so the attack was classified as an **attempted brute-force with no compromise**. The default brute-force correlation rule (`60204`) did not fire for this batch.
 
 ---
 
-## ⏱️ Attack Timeline
+## ⏱️ Attack Timeline (UTC+8, Wazuh display time)
 
 | Time | Event | Log Source |
 | :--- | :--- | :--- |
-| 2026-12-11 11:55:11.107| First failed logon attempt — triggers Rule 60122 (Event ID 4625) | Windows Security |
-| 2026-12-11 11:55:11.107 – 11:55:13.187 | 7 total failed logon attempts, Rule 60122 fired repeatedly (firedtimes 9→15) | Wazuh |
-| 2026-12-11 11:55:13.187 | Last failed logon recorded (Event ID 4625) | Windows Security |
+| 2026-12-11 11:55:11.107 | First failed logon from `192.168.56.30`, triggers Rule `60122` (Event ID `4625`) | Windows Security / Wazuh |
+| 2026-12-11 11:55:11 – 11:55:13 | 7 failed logon attempts in total, Rule `60122` fired for each | Windows Security / Wazuh |
+| 2026-12-11 11:55:13.187 | Last failed logon recorded (Event ID `4625`) | Windows Security |
 
 ---
 
@@ -31,9 +31,9 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 
 | Rule ID | Description | Meaning |
 | :--- | :--- | :--- |
-| `60122` | Logon failure | Fires on each individual failed logon |
+| `60122` | Logon failure | Fires on each individual failed logon (x7) |
 
-![Wazuh brute-force alerts](../docs/RDP-2625.png)
+![Wazuh alerts](../docs/01-wazuh-alerts.png)
 
 ### Key Fields from Event ID 4625
 
@@ -44,7 +44,9 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 | `data.win.eventdata.targetUserName` | `Win10` | Account being targeted |
 | `data.win.eventdata.logonType` | `3` | Network logon, caused by RDP with NLA |
 | `data.win.eventdata.subStatus` | `0xc000006a` | Valid username, wrong password |
-| Total failed attempts | `7` | High volume within a short window |
+| Total failed attempts | 7 | Within about 2 seconds |
+
+![Event 4625 details](../docs/01-event-4625-details.png)
 
 ### DQL Queries Used
 
@@ -62,11 +64,12 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 
 ## 🧠 Triage Findings
 
-1. **Volume and timing:** many `4625` events within seconds from one IP is not normal user behavior.
-2. **Account enumeration:** Sub Status `0xc000006a` shows the username **exists** and only the password was wrong, so the attacker has a valid target account.
+1. **Volume and timing:** 7 failed logons within about 2 seconds from one IP is not normal user behavior.
+2. **Account enumeration:** Sub Status `0xc000006a` shows the username **exists** and only the password was wrong.
 3. **Source:** `192.168.56.30` with workstation name `kali` is not an authorized host.
-4. **Compromise check:** no Event ID `4624` from `192.168.56.30` during the incident window.
-5. **Verdict:** **True Positive.** Brute-force attack confirmed, no successful compromise at this stage.
+4. **Correlation rule did not fire:** Rule `60204` (multiple Windows logon failures) did not trigger for this batch. The incident was identified by manually correlating the individual `60122` alerts.
+5. **Compromise check:** no Event ID `4624` from `192.168.56.30` during the incident window.
+6. **Verdict:** **True Positive.** Brute-force attempt confirmed, no successful compromise at this stage.
 
 ---
 
@@ -74,7 +77,7 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 
 | Tactic | Technique | Evidence |
 | :--- | :--- | :--- |
-| Credential Access | T1110.001 — Password Guessing | Repeated Event ID `4625` |
+| Credential Access | T1110.001 — Password Guessing | 7 failed Event ID `4625` from one source, Rule `60122` |
 
 ---
 
@@ -96,7 +99,11 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 - Notify the account owner; reset the password as a precaution since the username is confirmed valid
 
 **Monitoring:**
-- Keep watching for Event ID `4624` from the same source. A later success means compromise
+- Keep watching for Event ID `4624` from the same source. A later success means compromise (see Report 02)
+
+**Detection Engineering:**
+- Correlation Rule `60204` exists in the ruleset but did not trigger for 7 attempts. Its threshold is TODO (`frequency` / `timeframe` from the Wazuh Rules page), so a low-and-fast attack below that threshold stays at low-severity alerts only
+- Consider a custom rule based on `60122` with a lower threshold (e.g. same source IP, 5+ failures in 60 seconds) to raise a higher-severity alert earlier
 
 **Prevention:**
 - Enforce an account lockout policy
@@ -106,6 +113,7 @@ data.win.system.eventID:4624 and data.win.eventdata.ipAddress:192.168.56.30
 ---
 
 ## 📝 Lessons Learned
-- Single failures (Rule `60122`) are noisy; the correlation rule (`60204`) is what makes the alert actionable.
+- Individual failure alerts (Rule `60122`) are low severity and easy to miss in high-volume environments.
+- A correlation rule only helps if the attack crosses its threshold. Always check manually, and don't rely on the rule firing.
 - Sub Status codes tell you more than the event ID alone: `0xc000006a` (wrong password) means the account exists, while `0xc0000064` would mean the username does not exist.
 - A brute-force alert is not closed until you verify there is no follow-up `4624` from the same source.
