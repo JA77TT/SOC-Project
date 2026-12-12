@@ -1,4 +1,4 @@
-# 🚨 Incident Report 04: Reverse Shell Execution via Dropped Executable
+# 🚨 Incident Report 03: Reverse Shell Execution via Dropped Executable
 
 | Field | Detail |
 | :--- | :--- |
