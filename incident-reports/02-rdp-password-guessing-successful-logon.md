@@ -7,14 +7,14 @@
 | **Verdict** | True Positive — Confirmed Compromise |
 | **Affected Host** | `soclab-agent` (Windows 10, `192.168.56.20`) |
 | **Attacker Source** | `192.168.56.30` (Kali Linux) |
-| **Related Report** | [01 - RDP Brute-Force Detection & Alert Triage](incident-reports/01-rdp-brute-force-triage.md) |
+| **Related Report** | [01 - RDP Brute-Force Detection & Alert Triage](01-rdp-brute-force-triage.md) |
 
 ---
 
 ## 📌 Executive Summary
 Following repeated failed RDP logon attempts against the "Administrator" account from `192.168.56.30`, Wazuh detected a successful network authentication (Event ID `4624`) from the same source. The account that succeeded holds full local administrator privileges, and an elevated token was issued immediately after logon — confirming the attacker gained administrative access to the host.
 
-This incident is linked to [Report 01](incident-reports/01-rdp-brute-force-triage.md) by source IP only (`192.168.56.30`, workstation `kali`). The attacker targeted a different account ("Administrator" instead of "Win10") roughly 3.5 hours after the attempts documented in Report 01 — a separate authentication attempt by the same actor, not a continuation of the earlier session.
+This incident is linked to [Report 01](01-rdp-brute-force-triage.md) by source IP only (`192.168.56.30`, workstation `kali`). The attacker targeted a different account ("Administrator" instead of "Win10") roughly 3.5 hours after the attempts documented in Report 01 — a separate authentication attempt by the same actor, not a continuation of the earlier session.
 
 ---
 
