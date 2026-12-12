@@ -33,7 +33,7 @@ Wazuh SIEM raised multiple Windows logon failure alerts against `soclab-agent`, 
 | :--- | :--- | :--- |
 | `60122` | Logon failure | Fires on each individual failed logon |
 
-![Wazuh brute-force alerts](docs/RDP 2625.png)
+![Wazuh brute-force alerts](docs/RDP-2625.png)
 
 ### Key Fields from Event ID 4625
 
